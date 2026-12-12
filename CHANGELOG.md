@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3
+
+- Standardized application branding to `rl-tweaker` throughout the UI, Qt metadata, desktop launchers, installer and documentation.
+- Existing installation paths, icon, configuration and safeguards remain unchanged.
+
 ## 1.0.2
 
 - Added an anti-cheat disclaimer in the UI and README.
