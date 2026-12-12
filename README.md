@@ -92,6 +92,14 @@ You can also pass an explicit `TASystemSettings.ini` path on the command line:
 rl-tweaker "/path/to/TASystemSettings.ini"
 ```
 
+## Anti-cheat safeguard
+
+Rocket League Tweaker is a standalone configuration editor and does not inject code, modify game memory, emulate inputs, automate gameplay or interfere with EAC. It refuses startup and automatically exits when a Rocket League process is detected. The process monitor runs every second. Configuration writes remain blocked while the game is running.
+
+Epic supports an EAC-disabled offline mode, but the application cannot authenticate the actual EAC state on Linux/Proton. Therefore this version conservatively closes for all detected Rocket League sessions, including offline sessions. No EAC bypass or launch-option modification is performed. Process detection is best-effort, not a guarantee of detection or immunity from enforcement. This project is not endorsed by Epic Games, Psyonix or Easy Anti-Cheat.
+
+[Official EAC guidance](https://www.epicgames.com/help/c-37599050/c-42869540/how-to-enable-easy-anti-cheat-for-rocket-league-a16737879)
+
 ## Notes
 
 - This project is intended for Linux desktop use.
