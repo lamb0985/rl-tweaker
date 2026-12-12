@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+
+- Replaced the dynamic Writable/Read Only label and ON/OFF toggle with a single READ ONLY checkbox.
+- Checked removes write permission bits when applied; unchecked restores owner write permission.
+- Existing permission detection and Apply Settings behavior are unchanged.
+
 ## 1.0.0
 
 - Initial repository publication.
