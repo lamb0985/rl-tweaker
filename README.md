@@ -97,7 +97,7 @@ rl-tweaker "/path/to/TASystemSettings.ini"
 - This project is intended for Linux desktop use.
 - The application refuses to apply changes while Rocket League appears to be running.
 - File save operations are verified and backed up.
-- The read-only toggle manipulates Unix write permission bits; file replacement can still bypass simplistic read-only assumptions.
+- The **READ ONLY** checkbox reflects the loaded file's permissions. Check it to remove all Unix write permission bits, or uncheck it to restore owner write permission. Click **Apply Settings** to commit the change. File replacement can still bypass these permissions.
 
 ## Development
 
