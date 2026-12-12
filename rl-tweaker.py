@@ -120,7 +120,7 @@ def apply(path, baseline, baseline_mode, values, readonly):
     return dest
 
 def main():
-    from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QLineEdit, QFileDialog, QMessageBox, QButtonGroup, QFrame)
+    from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QLineEdit, QFileDialog, QMessageBox, QButtonGroup, QFrame, QCheckBox)
     from PySide6.QtCore import QTimer, Qt
     from PySide6.QtGui import QIcon, QPixmap
     app=QApplication(sys.argv)
@@ -163,9 +163,9 @@ def main():
     header.addLayout(titles); header.addStretch(); layout.addLayout(header)
     pathlabel=QLabel('No file selected'); pathlabel.setWordWrap(True); pathlabel.setStyleSheet('font-size:11px;color:#bfbfbf;'); layout.addWidget(pathlabel)
     rule()
-    row=QHBoxLayout(); protection=QLabel('Unknown'); row.addWidget(protection)
-    row.addWidget(help_button('Read Only','Removes Unix write permission bits when applied. Writable restores owner write permission. File replacement can bypass this protection. Changes are staged until Apply Settings.')); row.addStretch()
-    ro=QPushButton('OFF'); ro.setCheckable(True); ro.setObjectName('yes'); row.addWidget(ro); layout.addLayout(row); controls.append(ro)
+    row=QHBoxLayout(); ro=QCheckBox('READ ONLY'); row.addWidget(ro)
+    row.addWidget(help_button('Read Only','Checked removes all Unix write permission bits when Apply Settings is clicked. Unchecked restores owner write permission. File replacement can bypass this protection.')); row.addStretch()
+    layout.addLayout(row); controls.append(ro)
     rule()
     for k,h in zip(KEYS,HELP):
         row=QHBoxLayout(); row.addWidget(QLabel(k)); row.addWidget(help_button(k,h)); row.addStretch()
@@ -184,11 +184,8 @@ def main():
     def values():
         return {**{k:('True' if g.checkedId()==0 else 'False') for k,g in groups.items()},'CustomFPS':fps.text().strip()}
     def refresh(*_):
-        ro.setText('ON' if ro.isChecked() else 'OFF')
         if state['data'] is None: return
         current=not bool(state['mode']&0o222); desired=ro.isChecked()
-        protection.setText(('Read Only' if current else 'Writable')+(' → '+('Read Only' if desired else 'Writable')+' (pending)' if current!=desired else ''))
-        protection.setStyleSheet('color:'+('#ffb86c' if current else '#50fa7b'))
         dirty=read_values(state['data'])!=values() or current!=desired
         status.setText('Unsaved changes' if dirty else 'Ready • No unsaved changes')
     def error(e):
