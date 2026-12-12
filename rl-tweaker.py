@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rocket League Tweaker — edits only the five explicitly supported INI keys."""
+"""rl-tweaker — edits only the five explicitly supported INI keys."""
 import os, re, stat, tempfile, subprocess, shutil, sys, json
 from pathlib import Path
 from datetime import datetime
@@ -78,7 +78,7 @@ def update(data, values):
     return data
 
 DISCLAIMER = (
-    'Rocket League Tweaker is a standalone configuration editor. '
+    'rl-tweaker is a standalone configuration editor. '
     'It is designed to refuse startup or close when protected Rocket League '
     'gameplay is detected or its anti-cheat status cannot be established. '
     'Configuration changes are allowed only while Rocket League is closed. '
@@ -154,10 +154,12 @@ def main():
     from PySide6.QtCore import QTimer, Qt
     from PySide6.QtGui import QIcon, QPixmap
     app=QApplication(sys.argv)
+    app.setApplicationName('rl-tweaker')
+    app.setApplicationDisplayName('rl-tweaker')
     app.setDesktopFileName('rl-tweaker')
     if blocked():
-        print('Rocket League Tweaker: startup blocked; Rocket League is running or its status is unknown.', file=sys.stderr)
-        QMessageBox.warning(None,'Anti-cheat safeguard','Close Rocket League before opening Rocket League Tweaker. Its anti-cheat status cannot be verified.')
+        print('rl-tweaker: startup blocked; Rocket League is running or its status is unknown.', file=sys.stderr)
+        QMessageBox.warning(None,'Anti-cheat safeguard','Close Rocket League before opening rl-tweaker. Its anti-cheat status cannot be verified.')
         return
     icon=Path.home()/'.local/share/rl-tweaker/assets/rl-tweaker.png'
     if not icon.is_file(): icon=Path(__file__).resolve().parent/'assets/rl-tweaker.png'
@@ -175,7 +177,7 @@ def main():
     QLineEdit {background:#21222c;border:1px solid #44475a;border-radius:4px;padding:7px;}
     QLabel#status {background:#21222c;color:#8be9fd;padding:9px;border-radius:4px;}
     ''')
-    win=QWidget(); win.setWindowTitle('Rocket League Tweaker'); win.setMinimumWidth(550)
+    win=QWidget(); win.setWindowTitle('rl-tweaker'); win.setMinimumWidth(550)
     layout=QVBoxLayout(win); layout.setContentsMargins(22,18,22,18); layout.setSpacing(12)
     state={'path':None,'data':None,'mode':None}; groups={}; controls=[]
     def button(text, fn, name=None):
@@ -192,7 +194,7 @@ def main():
         if not pix.isNull():
             logo.setPixmap(pix.scaled(84,84,Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation)); header.addWidget(logo)
     titles=QVBoxLayout()
-    title=QLabel('ROCKET LEAGUE TWEAKER'); title.setStyleSheet('font-size:22px;font-weight:bold;'); titles.addWidget(title)
+    title=QLabel('rl-tweaker'); title.setStyleSheet('font-size:22px;font-weight:bold;'); titles.addWidget(title)
     subtitle=QLabel('TASystemSettings.ini'); subtitle.setStyleSheet('color:#bd93f9;'); titles.addWidget(subtitle)
     header.addLayout(titles); header.addStretch(); layout.addLayout(header)
     notice=QLabel('Anti-cheat safeguard active • Close Rocket League before editing.'); notice.setWordWrap(True); notice.setToolTip(DISCLAIMER); layout.addWidget(notice)
@@ -225,7 +227,7 @@ def main():
         dirty=read_values(state['data'])!=values() or current!=desired
         status.setText('Unsaved changes' if dirty else 'Ready • No unsaved changes')
     def error(e):
-        status.setText(str(e)); QMessageBox.critical(win,'Rocket League Tweaker',str(e))
+        status.setText(str(e)); QMessageBox.critical(win,'rl-tweaker',str(e))
     def load(path):
         path=Path(path).resolve(); data=path.read_bytes(); vals=read_values(data); mode=stat.S_IMODE(path.stat().st_mode)
         state.update(path=path,data=None,mode=mode)
@@ -285,7 +287,7 @@ def main():
         except Exception as e: error(e)
     def guard():
         if blocked():
-            print('Rocket League Tweaker: closing because Rocket League is running or its status is unknown.',file=sys.stderr)
+            print('rl-tweaker: closing because Rocket League is running or its status is unknown.',file=sys.stderr)
             app.exit(0)
     monitor=QTimer(win); monitor.setInterval(1000); monitor.timeout.connect(guard)
     win.show(); monitor.start(); QTimer.singleShot(0,startup); sys.exit(app.exec())
