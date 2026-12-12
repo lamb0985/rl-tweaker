@@ -1,6 +1,6 @@
 # Rocket League Tweaker
 
-![Rocket League Tweaker icon](assets/rl-tweaker.svg)
+<img src="assets/rl-tweaker.png" alt="Rocket League Tweaker icon" width="180">
 
 A small PySide6 desktop utility for editing a limited set of Rocket League `TASystemSettings.ini` values on Linux desktop environments such as Bazzite.
 
@@ -24,13 +24,13 @@ A small PySide6 desktop utility for editing a limited set of Rocket League `TASy
 Run the installer directly from GitHub:
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/lamb0985/rl-tweaker/main/install.sh)
+bash -c 'set -o pipefail; curl -fsSL https://raw.githubusercontent.com/lamb0985/rl-tweaker/main/install.sh | bash'
 ```
 
 If `curl` is unavailable:
 
 ```bash
-wget -qO- https://raw.githubusercontent.com/lamb0985/rl-tweaker/main/install.sh | bash
+bash -c 'set -o pipefail; wget -qO- https://raw.githubusercontent.com/lamb0985/rl-tweaker/main/install.sh | bash'
 ```
 
 ## What the installer does
@@ -56,7 +56,7 @@ No root privileges are required.
 ├── app/
 │   └── rl-tweaker.py
 ├── assets/
-│   └── rl-tweaker.svg
+│   └── rl-tweaker.png
 ├── backups/
 ├── cache/
 ├── python/
@@ -105,7 +105,7 @@ Repository contents:
 
 - `install.sh` – installer/updater
 - `rl-tweaker.py` – application source
-- `assets/rl-tweaker.svg` – icon asset
+- `assets/rl-tweaker.png` – icon asset
 - `requirements.txt` – Python dependency reference
 - `CHANGELOG.md` – change history
 
