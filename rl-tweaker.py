@@ -77,12 +77,40 @@ def update(data, values):
     if read_values(data)!=values: raise ValueError('Verification of proposed changes failed.')
     return data
 
-def running():
-    for p in Path('/proc').glob('[0-9]*/comm'):
+DISCLAIMER = (
+    'Rocket League Tweaker is a standalone configuration editor. '
+    'It is designed to refuse startup or close when protected Rocket League '
+    'gameplay is detected or its anti-cheat status cannot be established. '
+    'Configuration changes are allowed only while Rocket League is closed. '
+    'This is not an official Epic Games, Psyonix or EAC product, and this '
+    'safeguard does not guarantee immunity from anti-cheat enforcement.'
+)
+
+def game_status(proc=Path('/proc')):
+    """Best-effort Linux process inspection; unknown status is restrictive."""
+    games=[]
+    try:
+        entries=list(proc.iterdir())
+    except OSError:
+        return 'unknown'
+    for entry in entries:
+        if not entry.name.isdecimal(): continue
         try:
-            if p.read_text().strip().lower() in ('rocketleague.ex','rocketleague.exe','rocketleague'): return True
-        except OSError: pass
-    return False
+            name=(entry/'comm').read_text().strip().lower()
+        except OSError:
+            continue
+        if name in ('rocketleague.ex','rocketleague.exe','rocketleague'):
+            games.append(entry)
+    if not games: return 'closed'
+    # No authenticated game-reported EAC state is currently available.
+    # A launch argument or absent EAC process alone cannot prove EAC is off.
+    return 'unknown'
+
+def running():
+    return game_status() != 'closed'
+
+def blocked():
+    return game_status() not in ('closed','offline')
 
 def backup(path):
     dest=path.with_name(path.name+'.'+datetime.now().strftime('%Y%m%d-%H%M%S-%f')+'.bak')
@@ -102,6 +130,7 @@ def apply(path, baseline, baseline_mode, values, readonly):
     if new==baseline and target_mode==baseline_mode: return None
     dest=backup(path)
     if new==baseline:
+        if running(): raise ValueError('Close Rocket League before applying settings.')
         path.chmod(target_mode)
         return dest
     # Atomic replacement avoids temporarily unlocking the original file.
@@ -113,6 +142,7 @@ def apply(path, baseline, baseline_mode, values, readonly):
         os.chmod(tmp,target_mode)
         if Path(tmp).read_bytes()!=new: raise OSError('Temporary file verification failed')
         if path.read_bytes()!=baseline or stat.S_IMODE(path.stat().st_mode)!=baseline_mode: raise ValueError('File changed during save; reload.')
+        if running(): raise ValueError('Close Rocket League before applying settings.')
         os.replace(tmp,path)
         if path.read_bytes()!=new or stat.S_IMODE(path.stat().st_mode)!=target_mode: raise OSError(f'Post-save verification failed; backup: {dest}')
     finally:
@@ -125,6 +155,10 @@ def main():
     from PySide6.QtGui import QIcon, QPixmap
     app=QApplication(sys.argv)
     app.setDesktopFileName('rl-tweaker')
+    if blocked():
+        print('Rocket League Tweaker: startup blocked; Rocket League is running or its status is unknown.', file=sys.stderr)
+        QMessageBox.warning(None,'Anti-cheat safeguard','Close Rocket League before opening Rocket League Tweaker. Its anti-cheat status cannot be verified.')
+        return
     icon=Path.home()/'.local/share/rl-tweaker/assets/rl-tweaker.png'
     if not icon.is_file(): icon=Path(__file__).resolve().parent/'assets/rl-tweaker.png'
     if icon.is_file(): app.setWindowIcon(QIcon(str(icon)))
@@ -161,6 +195,8 @@ def main():
     title=QLabel('ROCKET LEAGUE TWEAKER'); title.setStyleSheet('font-size:22px;font-weight:bold;'); titles.addWidget(title)
     subtitle=QLabel('TASystemSettings.ini'); subtitle.setStyleSheet('color:#bd93f9;'); titles.addWidget(subtitle)
     header.addLayout(titles); header.addStretch(); layout.addLayout(header)
+    notice=QLabel('Anti-cheat safeguard active • Close Rocket League before editing.'); notice.setWordWrap(True); notice.setToolTip(DISCLAIMER); layout.addWidget(notice)
+    layout.addWidget(button('Anti-cheat disclaimer',lambda: QMessageBox.information(win,'Anti-cheat safeguard',DISCLAIMER)))
     pathlabel=QLabel('No file selected'); pathlabel.setWordWrap(True); pathlabel.setStyleSheet('font-size:11px;color:#bfbfbf;'); layout.addWidget(pathlabel)
     rule()
     row=QHBoxLayout(); ro=QCheckBox('READ ONLY'); row.addWidget(ro)
@@ -247,6 +283,11 @@ def main():
             if len(paths)==1: load(paths[0])
             else: choose()
         except Exception as e: error(e)
-    win.show(); QTimer.singleShot(0,startup); sys.exit(app.exec())
+    def guard():
+        if blocked():
+            print('Rocket League Tweaker: closing because Rocket League is running or its status is unknown.',file=sys.stderr)
+            app.exit(0)
+    monitor=QTimer(win); monitor.setInterval(1000); monitor.timeout.connect(guard)
+    win.show(); monitor.start(); QTimer.singleShot(0,startup); sys.exit(app.exec())
 
 if __name__=='__main__': main()
