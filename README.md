@@ -1,6 +1,6 @@
-# Rocket League Tweaker
+# rl-tweaker
 
-<img src="assets/rl-tweaker.png" alt="Rocket League Tweaker icon" width="180">
+<img src="assets/rl-tweaker.png" alt="rl-tweaker icon" width="180">
 
 A small PySide6 desktop utility for editing a limited set of Rocket League `TASystemSettings.ini` values on Linux desktop environments such as Bazzite.
 
@@ -94,7 +94,7 @@ rl-tweaker "/path/to/TASystemSettings.ini"
 
 ## Anti-cheat safeguard
 
-Rocket League Tweaker is a standalone configuration editor and does not inject code, modify game memory, emulate inputs, automate gameplay or interfere with EAC. It refuses startup and automatically exits when a Rocket League process is detected. The process monitor runs every second. Configuration writes remain blocked while the game is running.
+rl-tweaker is a standalone configuration editor and does not inject code, modify game memory, emulate inputs, automate gameplay or interfere with EAC. It refuses startup and automatically exits when a Rocket League process is detected. The process monitor runs every second. Configuration writes remain blocked while the game is running.
 
 Epic supports an EAC-disabled offline mode, but the application cannot authenticate the actual EAC state on Linux/Proton. Therefore this version conservatively closes for all detected Rocket League sessions, including offline sessions. No EAC bypass or launch-option modification is performed. Process detection is best-effort, not a guarantee of detection or immunity from enforcement. This project is not endorsed by Epic Games, Psyonix or Easy Anti-Cheat.
 
