@@ -1,2 +1,114 @@
-# rl-tweaker
-Rocket League TASystemsettings.ini GUI for some common settings.
+# Rocket League Tweaker
+
+![Rocket League Tweaker icon](assets/rl-tweaker.svg)
+
+A small PySide6 desktop utility for editing a limited set of Rocket League `TASystemSettings.ini` values on Linux desktop environments such as Bazzite.
+
+## Features
+
+- Edits only these supported settings:
+  - `AllowPerFrameSleep`
+  - `AllowPerFrameYield`
+  - `OneFrameThreadLag`
+  - `UseVsync`
+  - `CustomFPS`
+- Creates timestamped backups before saving.
+- Preserves a preferred `TASystemSettings.ini` path between launches.
+- Supports manual selection of Heroic or Steam paths.
+- Detects common Steam locations automatically when possible.
+- Includes a custom app icon in the desktop shortcut, app menu, and UI header.
+- Uses an isolated Python environment so system Python upgrades are less likely to break the app.
+
+## Quick install
+
+Run the installer directly from GitHub:
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/lamb0985/rl-tweaker/main/install.sh)
+```
+
+If `curl` is unavailable:
+
+```bash
+wget -qO- https://raw.githubusercontent.com/lamb0985/rl-tweaker/main/install.sh | bash
+```
+
+## What the installer does
+
+- installs or reuses `uv`
+- installs a managed Python 3.13 runtime
+- creates `~/.local/share/rl-tweaker/venv`
+- installs PySide6 into that environment
+- installs the application and icon assets under `~/.local/share/rl-tweaker`
+- creates or updates:
+  - `~/.local/bin/rl-tweaker`
+  - `~/.local/share/applications/rl-tweaker.desktop`
+  - `~/Desktop/rl-tweaker.desktop` (if your Desktop directory exists)
+- refreshes the KDE application cache when `kbuildsycoca6` is available
+- copies the installer log to the clipboard when possible
+
+No root privileges are required.
+
+## Installed layout
+
+```text
+~/.local/share/rl-tweaker/
+├── app/
+│   └── rl-tweaker.py
+├── assets/
+│   └── rl-tweaker.svg
+├── backups/
+├── cache/
+├── python/
+├── venv/
+└── settings.json
+```
+
+## Path persistence
+
+The selected `TASystemSettings.ini` is remembered in:
+
+```text
+~/.local/share/rl-tweaker/settings.json
+```
+
+You do not need to click **Apply Settings** just to remember the selected file path.
+
+## Running the app
+
+After installation, launch it from:
+
+- the application menu
+- the desktop shortcut
+- or the terminal:
+
+```bash
+rl-tweaker
+```
+
+You can also pass an explicit `TASystemSettings.ini` path on the command line:
+
+```bash
+rl-tweaker "/path/to/TASystemSettings.ini"
+```
+
+## Notes
+
+- This project is intended for Linux desktop use.
+- The application refuses to apply changes while Rocket League appears to be running.
+- File save operations are verified and backed up.
+- The read-only toggle manipulates Unix write permission bits; file replacement can still bypass simplistic read-only assumptions.
+
+## Development
+
+Repository contents:
+
+- `install.sh` – installer/updater
+- `rl-tweaker.py` – application source
+- `assets/rl-tweaker.svg` – icon asset
+- `requirements.txt` – Python dependency reference
+- `CHANGELOG.md` – change history
+
+## Disclaimer
+
+Use at your own risk. This tool edits only a small, explicit subset of values in `TASystemSettings.ini`, but you should still keep backups and verify your results.
