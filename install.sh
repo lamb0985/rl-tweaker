@@ -67,6 +67,14 @@ with tempfile.TemporaryDirectory() as d:
     assert a.read_bytes()==b.read_bytes()==data
     b.unlink(); assert restore() is None
     (p/'settings.json').write_text('invalid JSON'); assert restore() is None
+with tempfile.TemporaryDirectory() as d:
+    proc=Path(d)
+    assert m['game_status'](proc)=='closed'
+    (proc/'123').mkdir()
+    (proc/'123/comm').write_text('RocketLeague.ex\n')
+    assert m['game_status'](proc)=='unknown'
+    assert m['game_status'](proc/'missing')=='unknown'
+print('PASS: Game detection and conservative safeguard tests')
 print('PASS: Persistence and INI regression tests')
 os.environ['QT_QPA_PLATFORM']='offscreen'
 qt=QApplication([])
