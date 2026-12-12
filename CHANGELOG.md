@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2
+
+- Added an anti-cheat disclaimer in the UI and README.
+- Added startup blocking and one-second runtime shutdown monitoring for detected Rocket League sessions.
+- Retained the prohibition on applying settings while the game is running, with an additional check immediately before writes.
+- EAC-disabled exception deferred until actual session status can be verified; unknown sessions are blocked.
+
 ## 1.0.1
 
 - Replaced the dynamic Writable/Read Only label and ON/OFF toggle with a single READ ONLY checkbox.
