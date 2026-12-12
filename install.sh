@@ -13,7 +13,7 @@ download() {
  elif command -v wget >/dev/null; then wget -O "$2" "$1"
  else echo "ERROR: curl or wget required"; return 1; fi
 }
-echo "=== ROCKET LEAGUE TWEAKER INSTALLER ==="
+echo "=== rl-tweaker INSTALLER ==="
 download "$BASE/rl-tweaker.py" "$STAGE/rl-tweaker.py"
 download "$BASE/assets/rl-tweaker.png" "$STAGE/rl-tweaker.png"
 download "$BASE/requirements.txt" "$STAGE/requirements.txt"
@@ -88,7 +88,7 @@ try:
     val=subprocess.check_output(['xdg-user-dir','DESKTOP'],text=True).strip()
     if val: desktop=Path(val)
 except (OSError,subprocess.SubprocessError): pass
-entry='[Desktop Entry]\nName=Rocket League Tweaker\nComment=Edit Rocket League performance settings\nExec="'+str(wrapper)+'" %f\nIcon='+str(icon)+'\nTerminal=false\nType=Application\nCategories=Game;\nStartupNotify=true\n'
+entry='[Desktop Entry]\nName=rl-tweaker\nComment=Edit Rocket League performance settings\nExec="'+str(wrapper)+'" %f\nIcon='+str(icon)+'\nTerminal=false\nType=Application\nCategories=Game;\nStartupNotify=true\n'
 launcher='#!/usr/bin/env bash\nexec '+shlex.quote(str(root/'venv/bin/python'))+' '+shlex.quote(str(app))+' "$@"\n'
 changes={app:(source,0o755),icon:(png,0o644),wrapper:(launcher.encode(),0o755),menu:(entry.encode(),0o644)}
 if desktop.is_dir() and desktop!=home: changes[desktop/'rl-tweaker.desktop']=(entry.encode(),0o755)
